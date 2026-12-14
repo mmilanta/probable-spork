@@ -2,40 +2,19 @@
 \usepackage{amsmath, amssymb, amsthm}
 \usepackage[margin=1in]{geometry}
 \usepackage{hyperref}
+\hypersetup{pdftitle={Proof of the Optimal Tennis Match Inequality},
+            pdfauthor={Marco Milanta}}
+
 \newtheorem{theorem}{Theorem}
 \newtheorem{definition}{Definition}
 \newtheorem{lemma}{Lemma}
 
-% ---------- Reusable commands ----------
-\newcommand{\Bp}{B^{(p)}}
-\newcommand{\Xp}{X^{(p)}}
-\newcommand{\bp}{b^{(p)}}
-\newcommand{\var}{\mathbb{V}}
-\newcommand{\cov}{\text{Cov}}
-\newcommand{\taup}{\tau^{(p)}}
-\newcommand{\Pp}{\mathbb{P}_p}
-\newcommand{\Ep}{\mathbb{E}_p}
-\newcommand{\hh}{h}
-\newcommand{\Dlt}{\Delta}
-\newcommand{\win}{W}
-\newcommand{\lose}{L}
-\newcommand{\start}{s}
-\newcommand{\x}{\mathbf{X}}
-\newcommand{\xgp}{\x^{\left(G, s, p\right)}}
-\newcommand{\xge}{\x^{\left(G, s, 1/2 + \varepsilon\right)}}
-\newcommand{\xghalf}{\x^{\left(G, s, 1/2\right)}}
-\newcommand{\taugp}{{\tau^{\left(G, s, p\right)}}}
-\newcommand{\taughalf}{{\tau^{\left(G, s, 1/2\right)}}}
-\newcommand{\tauge}{{\tau^{\left(G, s, 1/2 + \varepsilon\right)}}}
-\newcommand{\mge}{\m^{\left(G, s, 1/2 + \varepsilon\right)}}
-\newcommand{\mgp}{\m^{\left(G, s, p\right)}}
-\newcommand{\mghalf}{\m^{\left(G, s, 1/2\right)}}
-\newcommand{\m}{M}
-\newcommand{\ex}{\mathbb{E}}
-\newcommand{\pr}{\mathbb{P}}
-\newcommand{\fair}{\mathbf{F}}
-\newcommand{\h}{h}
-% ---------------------------------------
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\half}{\tfrac12}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\ind}{\mathbf 1}
+\DeclareMathOperator{\Var}{Var}
 
 \begin{document}
 \title{Proof of the Optimal Tennis Match Inequality}
@@ -44,225 +23,407 @@
 \maketitle
 
 \begin{abstract}
-We prove here the fairness--length inequality introduced in the blog post \href{https://mmilanta.github.io/optimal-tennis-match/}{Optimal Tennis Match}.
+We prove the fairness--length inequality introduced in the blog post
+\href{https://mmilanta.github.io/optimal-tennis-match/}{Optimal Tennis Match}.
+Let $q(p)$ be the probability of winning a match when each point is won
+independently with probability $p$. If the mean match length at $p=1/2$
+is finite, then $q'(1/2)$ exists and its square is at most that mean.
+We give a family of scoring rules attaining equality.
 \end{abstract}
 
 \section*{Problem Formalization}
-To state the result rigorously, we need to formally define all the objects. We begin by the game graph.
 
-\begin{definition}[Game graph]
-Let $G = (V, E)$ be a directed graph with two absorbing vertices \(\win\) and \(\lose\). Every other vertex \(v\) has two outgoing edges $v\to v_+$ and $v\to v_-$.
-
-Furthermore, we denote a single vertex $\start\in V\setminus \{\win,\lose\}$ as starting node.
+\begin{definition}[Points and match outcomes]
+Player 1 wins each point independently with probability $p\in[0,1]$.
+Write $B_i=+1$ if Player 1 wins point $i$ and $B_i=-1$ otherwise.
+The match outcomes $W$ and $L$ denote a win and a loss for Player 1.
 \end{definition}
 
-The game graph is the mathematical structure we will use to describe a tennis match. The vertices are all the possible states of the match: each will correspond to a specific score. From a state $v$, if the first player wins, the game will transition to $v_+$, else to $v_-$. The game being won by the first player corresponds to ending in $\win$, loss in $\lose$.
-
-Now we define the match itself as a random walk on the graph.
-
-\begin{definition}[Graph walk]
-Given a game graph $G = (V, E)$, $\start \in V$ and $p \in [0,1]$. We define $\xgp$
-to be a stochastic process on $G$ starting from the starting node $\xgp_0 = \start$, and with
-$$
-\xgp_{i+1}= \begin{cases}
-\left(\xgp_i\right)_+ & \text{with prob. } p, \\
-\left(\xgp_i\right)_- & \text{with prob. } 1 - p,
-\end{cases}
-$$
-while $\xgp_i\notin \{\win, \lose\}$, after that the random process ends. We call $\taugp \in \mathbb N \cup\{\infty\}$ the number of steps needed to reach $\{\win, \lose\}$.
+\begin{definition}[Scoring rule]
+A game on a set of states $\mathcal S$ consists of a starting state
+$s_0\in\mathcal S$ and a transition function
+\[
+  T:\mathcal S\times\{-1,+1\}\longrightarrow\mathcal S\sqcup\{W,L\}.
+\]
+After each point, $T$ returns either a new scoring state or a match outcome.
 \end{definition}
 
-
-The graph walk is the stochastic process corresponding to playing a match in the structure defined by $G$, and starting from score 0--0, which corresponds to the node $s$. To continue with the parallels, $\taugp$ is the number of points played during the match, and $\xgp_\taugp$ is the outcome of the match.
-
-Of course, in our analysis we are interested in those games which are balanced, meaning that assuming the first player is just as strong as the second one $\left(p=1/2\right)$, then the probability of the first player to win the match is also $1/2$, formally this means that:
-$$
-\pr \left( \xghalf_\taughalf = \win\right)= \frac12.
-$$
-The last thing remained to defined is the fairness of the match. This is a quantity that indicates how much the stronger player actually benefits from the game structure. 
-
-\begin{definition}[Game Fairness]
-Given a game graph $G = (V, E)$, and a starting point $s$, we call the fairness of the match
-$$
-\fair(G, s) := \frac{d}{dp}\pr \left( \xgp_\taugp = \win\right)\Big\vert_{p=\frac12}.
-$$
+\begin{definition}[Finished history]
+A history $h=(b_1,\ldots,b_n)$ is a finite sequence of point outcomes.
+It is finished if play from $s_0$ ends exactly on its last point.
+Write $H_W$ and $H_L$ for the sets of histories finishing in a win
+and a loss, respectively.
 \end{definition}
-While this definition could look esoteric there is a nice way to think about it. Assume the first player has an edge of $\varepsilon$, meaning that $p = 1/2 + \varepsilon$, then we will have that
-$$
-\pr\left(\xge_\tauge = \win\right) = \frac12 + \varepsilon\fair(G, s) + o(\varepsilon).
-$$
-Thus, $\fair$ can be seen as the advantage multiplicator factor for small $\varepsilon$.
+
+\begin{definition}[History weight]
+The probability of a particular sequence $h$ with $u$ points won by
+Player 1 and $v$ by Player 2 is $w_p(h)=p^u(1-p)^v$.
+\end{definition}
+
+\begin{definition}[Match-win probability]
+The probability that the scoring rule eventually declares Player 1 the
+winner is
+\[
+  q(p):=\Prob_p(\text{Player 1 wins the match})=\sum_{h\in H_W} w_p(h).
+\]
+A game is balanced if $q(\half)=\half$.
+\end{definition}
+
+\begin{definition}[Mean match length]
+Let $\tau$ be the number of points played, with $\tau=\infty$ if play
+continues forever. The mean length at equal strength is $\E_{1/2}[\tau]$.
+\end{definition}
+
+\begin{definition}[Fairness]
+The fairness of the game is the derivative
+\[
+  F:=q'(\half)=\lim_{\eps\to0}\frac{q(\half+\eps)-q(\half)}{\eps},
+\]
+whenever this limit exists.
+\end{definition}
+
+\begin{definition}[$\Delta$ match]
+For a positive integer $d$, start with a point lead of zero and award
+the match to the first player to lead by $d$ points.
+\end{definition}
+
+Under the two-point lead rule, for example, $(+1,-1,+1,+1)$ gives
+successive leads of $1,0,1,2$. This history contributes $p^3(1-p)$ to
+Player 1's probability of winning.
 
 \section*{Main Result}
-\begin{theorem}
-Given a game graph $G$ and a starting position $s$, such that the game is balanced
-$$
-\pr \left( \xghalf_\taughalf = \win\right)= \frac12, 
-$$
-and the match has no hidden status
-$$
-\xgp_i \vert \xgp_{0}, \dots, \xgp_{i-1} = \xgp_i \vert \xgp_{i-1},
-$$
-then
-$$
-\fair(G, s) ^2\leq \ex[\tau_{(G, s, 1/2)}].
-$$
+
+\begin{theorem}[Fairness--length inequality]\label{thm:bound}
+If $\E_{1/2}[\tau]<\infty$, then $q$ is differentiable at $p=\half$ and
+\[
+  F^2=\bigl[q'(\half)\bigr]^2\le \E_{1/2}[\tau].
+\]
+For every positive integer $d$, the $\Delta$ match with threshold $d$
+is balanced and satisfies $F=d$ and $\E_{1/2}[\tau]=d^2$.
 \end{theorem}
-This result is tight, as we can see by the optimal game structure defined in the blog post.
-The two assumptions we do are also quite natural. The first one is that we are talking about a balanced match structure, where the first player has no inherent advantage over the second one. The second one is more subtle, and likely it does not hold in practice; basically we are assuming that the players will play each point independently of how the previous points in the match went. This assumption is however necessary; without it the result does not hold.
+
+For example, to double a small advantage on each point, a match between
+equally strong players must last at least four points on average.
+Playing until either player leads by two points achieves this minimum.
 
 \section*{Proof}
-The proof is divided into three parts. First we do a perturbation argument to derive a powerful formula to express the fairness $\fair(G, s)$, then we do a variance identity, and finally we use the Cauchy--Schwarz inequality to derive the final bound. We first start by defining the key quantities we will use.
-\subsection*{Definitions}
-\begin{definition}[Value function]
-    $$
-    \h_{(G)}: V \to [0,1], \quad\quad \h_{(G)}(v) = \pr\left( \x^{\left(G, v, 1/2\right)}_{\tau^{\left(G, v, 1/2\right)}} = \win\right).
-    $$
+
+Keep a second score alongside the official one. It counts every point
+from the start of the match, even when the official score resets at the
+end of a game or set. Since $\E_{1/2}[\tau]<\infty$, the match ends almost surely at equal strength.
+
+\begin{definition}[Point lead and winner's margin]
+Let $S_0=0$ and let $S_n$ be Player 1's lead after $n$ points.
+Write $Y$ for the sign of the match outcome, so that
+\[
+  S_n=\sum_{i=1}^n B_i,\qquad
+  Y=\begin{cases}
+    +1 & \text{if Player 1 wins the match},\\
+    -1 & \text{if Player 2 wins the match}.
+  \end{cases}
+\]
+The winner's point margin is $YS_\tau$. The indicator of a win for
+Player 1 is $I=\ind_{\{Y=1\}}$.
 \end{definition}
-Thus, $\h_{(G)}(v)$ is the probability for the first player to win, given that the first player is just as strong as the second one $(p= 1/2)$, and given that the current score is $v$.
-Note that $\h_{(G)}(v)$ is not a random variable, and it always assumes that $p = 1/2$.
 
-This quantity is a good proxy for the state of the match. Instead of a messy score, which could be misleading, this indicates well how far (probabilistically) is a player from winning the match.
+The margin can be negative if the winner took fewer points overall.
+We will show that its mean is $F$ and its second moment is $\E_{1/2}[\tau]$.
+The inequality will then follow from its variance.
 
-We now show that $\h_{(G)}(v)$ has a key harmonic property, that later on will be crucial.
-\begin{lemma}[$\h_{(G)}(v)$ is harmonic] Given a vertex $v\in G\setminus\{\win, \lose\}$, let $v_+$ and $v_-$ be the vertices reached by the outward edges from $v$, then  
-$$
-\h_{(G)}(v) = \frac12\left(\h_{(G)}(v_+) + \h_{(G)}(v_-) \right).
-$$
+\subsection*{The final point lead}
 
+\begin{definition}[Stopped lead]
+For each $n\ge 0$, let $\tau_n=\min(\tau,n)$ denote the number of points
+played by time $n$. The stopped lead $S_{\tau_n}$ records the current lead
+while the match is in progress and the final lead once it ends.
+\end{definition}
+
+\begin{lemma}\label{lem:moments}
+The final lead satisfies $\E_{1/2}[S_\tau]=0$ and $\E_{1/2}[S_\tau^2]=\E_{1/2}[\tau]$.
 \end{lemma}
+
 \begin{proof}
-The proof comes from rolling out one step of the random walk.
-\begin{align*}
-    \h_{(G)}(v) &= \pr\left( \xghalf_\taughalf = \win\right) \\
-    &\overset{(1)}{=} \pr\left( \xghalf_\taughalf = \win\vert \x^{(G, v, 1/2)}_1 = v_+\right)\pr\left(  \x^{(G, v, 1/2)}_1 = v_+\right) + \\ &\quad\quad\pr\left( \xghalf_\taughalf = \win\vert \x^{(G, v, 1/2)}_1 = v_-\right)\pr\left(  \x^{(G, v, 1/2)}_1 = v_-\right) \\
-    &\overset{(2)}{=}\h_{(G)}(v_+)\pr\left(  \x^{(G, v, 1/2)}_1 = v_+\right) +  \h_{(G)}(v_-)\pr\left(\x^{(G, v, 1/2)}_1 = v_-\right) \\
-    & \overset{(3)}{=} \frac12 \h_{(G)}(v_+) + \frac12\h_{(G)}(v_-),
-\end{align*}
-where $(1)$ is due to the law of total probability, dividing the probability space between the two possible outcomes of the first step. $(2)$ follows from the definition of $\h_{(G)}(v)$. $(3)$ follows from the fact that we are looking at $\x^{(G, v, 1/2)}$, thus there is a $1/2$ probability of winning the first step.
+At a lead of $s$, the next point leaves the expected lead unchanged and
+increases its expected square by one, since
+\[
+  \frac{(s+1)+(s-1)}{2}=s,\qquad
+  \frac{(s+1)^2+(s-1)^2}{2}=s^2+1.
+\]
+Whether point $i$ is played depends only on
+the previous points, so the calculation applies whenever we play it.
+Adding the expected changes from the initial lead of zero gives
+\begin{equation}\label{eq:capped}
+  \E_{1/2}[S_{\tau_n}]=0,\qquad \E_{1/2}[S_{\tau_n}^2]=\E_{1/2}[\tau_n].
+\end{equation}
+For any single match, the stopped lead $S_{\tau_n}$ equals $S_\tau$ as
+soon as $n$ reaches the end of the match. The difficulty is that a
+different match might last much longer. Even a rare long match could
+contribute a large squared lead to the average.
+
+We will bound the mean squared change in the lead by the expected
+number of points still to play. For example, if $n=5$ and the match
+lasts seven points, the remaining change is $B_6+B_7$. Its square can
+be four even though only two points remain. The bound holds after
+averaging over matches.
+
+\newpage
+\medskip
+\noindent\textbf{Step 1. Count only the points played after $n$.}
+Imagine starting a second counter at zero after point $n$. The official
+score continues as before. For $i\ge n$, the new counter reads
+$D_i=S_{\tau_i}-S_{\tau_n}$. If the match ended by point $n$, this
+counter stays at zero.
+
+Suppose the counter reads $x$ just before point $i>n$. If the match is
+still going, its square changes by $(x+1)^2-x^2$ or $(x-1)^2-x^2$,
+each with probability $\half$. The average change is one. If the match
+has ended, the change is zero. Thus
+\[
+  \E_{1/2}[D_i^2-D_{i-1}^2]
+   =\Prob_{1/2}(\tau\ge i)
+   =\E_{1/2}[\tau_i-\tau_{i-1}].
+\]
+The last equality holds because $\tau_i-\tau_{i-1}$ is one exactly when
+point $i$ is played. For $k>n$, sum from $i=n+1$ to $k$. The intermediate terms
+cancel on both sides and $D_n=0$, so
+\begin{equation}\label{eq:remaining}
+  \E_{1/2}\big[(S_{\tau_k}-S_{\tau_n})^2\big]
+  =\E_{1/2}[\tau_k-\tau_n]
+  \le \E_{1/2}[\tau-\tau_n].
+\end{equation}
+
+\medskip
+\noindent\textbf{Step 2. Let $k$ grow while keeping $n$ fixed.}
+On every match that finishes by point $k$, the counter has reached its
+final value $S_\tau-S_{\tau_n}$. Keeping just those matches in the
+left side of \eqref{eq:remaining} can only decrease the expectation,
+because every squared change is nonnegative. Hence
+\[
+  \E_{1/2}\big[(S_\tau-S_{\tau_n})^2\,\ind_{\{\tau\le k\}}\big]
+  \le \E_{1/2}[\tau-\tau_n].
+\]
+For a match lasting $t$ points, the indicator is zero for $k<t$ and one for $k\ge t$. Thus the quantity inside the expectation increases from zero to
+$(S_\tau-S_{\tau_n})^2$. Since the match ends almost surely,
+monotone convergence gives
+\[
+  0\le \E_{1/2}\big[(S_\tau-S_{\tau_n})^2\big]
+  \le \E_{1/2}[\tau-\tau_n].
+\]
+
+\medskip
+\noindent\textbf{Step 3. Let $n$ grow.}
+The right side is the expected number of points left after point $n$.
+Since $\tau_n$ increases to $\tau$, monotone convergence gives
+$\E_{1/2}[\tau_n]\to\E_{1/2}[\tau]$. Finiteness of the limit justifies subtracting the two expectations, giving
+\[
+  \E_{1/2}[\tau-\tau_n]
+  =\E_{1/2}[\tau]-\E_{1/2}[\tau_n]\longrightarrow 0.
+\]
+Thus the mean squared difference between the final lead and the lead at
+the cutoff tends to zero. This is precisely convergence in mean square.
+
+\medskip
+\noindent\textbf{Step 4. Recover the mean and the second moment.}
+Write $Z_n=S_\tau-S_{\tau_n}$ for the remaining change. By
+\eqref{eq:capped} and Cauchy--Schwarz,
+\[
+  \big|\E_{1/2}[S_\tau]\big|=\big|\E_{1/2}[Z_n]\big|
+  \le \sqrt{\E_{1/2}[Z_n^2]}\longrightarrow 0.
+\]
+For the second moment, expand $S_\tau=S_{\tau_n}+Z_n$ and use
+\eqref{eq:capped} again to get
+\[
+  \E_{1/2}[S_\tau^2]
+  =\E_{1/2}[\tau_n]+2\E_{1/2}[S_{\tau_n}Z_n]+\E_{1/2}[Z_n^2].
+\]
+The last term tends to zero by Step 3. The middle term also vanishes,
+since Cauchy--Schwarz gives
+\[
+  \big|\E_{1/2}[S_{\tau_n}Z_n]\big|
+  \le \sqrt{\E_{1/2}[\tau_n]\,\E_{1/2}[Z_n^2]}
+  \le \sqrt{\E_{1/2}[\tau]\,\E_{1/2}[Z_n^2]}\longrightarrow 0.
+\]
+Only the first term remains in the limit. We conclude that
+$\E_{1/2}[S_\tau]=0$ and $\E_{1/2}[S_\tau^2]=\E_{1/2}[\tau]$.
 \end{proof}
 
-Now that we defined the value function $\h_{(G)}(v)$, we introduce one more quantity
-\begin{definition}[Importance function]
-$$
-\Delta_G(v) := \h_{(G)}(v_+) - \h_{(G)}(v_-).
-$$
+\newpage
+\subsection*{How much does one point matter?}
+
+Suppose that winning the next point would give Player 1 an $80\%$ chance
+of winning the match, while losing it would leave a $30\%$ chance. Raising
+the chance of winning this point alone from $50\%$ to $51\%$ raises the
+chance of winning the match from $55\%$ to $55.5\%$. Exactly half of the
+advantage carries over, because $0.80-0.30=0.50$.
+
+What if Player 1 has that advantage on \emph{every} point? We can
+measure its effect by taking it away one point at a time, starting
+with the first. Then the score we reach before each change is always
+the score of a match between equal players. This matters because
+$\E_{1/2}[\tau]<\infty$ is the only length assumption we have.
+
+\begin{definition}[Value of a score]
+Let $V_p(s)$ be the probability that Player 1 eventually wins from
+score $s$ when each remaining point is won independently with probability
+$p$. In particular, $V_p(s_0)=q(p)$, $V_p(W)=1$ and $V_p(L)=0$.
 \end{definition}
-This function indicates how much probability is at stake in a given situation $v$. If the game is balanced, if the first player wins the next point, then his probability of winning will go up by $\Delta_G(v)/2$. This quantity is a good proxy to identify pressure points as match points in a game.
 
-Now that we defined those non-aleatory quantities, we can consider the problem with a probability distribution. Thus we define the following random process.
-\begin{definition}[Stochastic Value Process]
-We define $\mgp$ as follows:
-$$
-\mgp := \left(\h\left(\xgp_0\right), \h\left(\xgp_1\right), \dots, \h\left(\xgp_\taugp\right)\right).
-$$
+\begin{definition}[Importance of a point]
+From a nonterminal score $s$, write $s_+=T(s,+1)$ and $s_-=T(s,-1)$. The importance
+of the next point is the difference
+\[
+  \Delta_p(s):=V_p(s_+)-V_p(s_-).
+\]
+Set $\Delta_p(W)=\Delta_p(L)=0$ once the match has ended.
 \end{definition}
-The name $\mgp$ is motivated by the fact that, in the specific case of $p=1/2$, $\m^{(G, s, 1/2)}$ is a martingale.
 
-To motivate these constructions, we notice that
-$$
-\pr\left( \xgp_\taugp = \win\right) = \ex\left[\mgp_\taugp\right].
-$$
-The reason is that $\xgp_\taugp$ is either $\win$ or $\lose$, thus $\mgp_\taugp$ is the either $1$ or $0$, thus $ \ex\left[\mgp_\taugp\right]$ is the probability that $\mgp_\taugp$ is $1$.
+\begin{definition}[Score process]
+Let $X_i$ be the score after $i$ points, starting at $X_0=s_0$.
+After the match ends, keep $X_i$ fixed at the final outcome.
+\end{definition}
 
-Furthermore, because the match is balanced (one of the conditions we assumed),
-$$
-\mgp_{0} = \h\left(\xgp_0\right) = 1/2.$$
-Thus, $\mgp$ is a stocastic process which starts at $1/2$ and ends at $1$ or $0$, but even more interestingly, the expected value of $\mgp$ starts from $1/2$ and ends at the probability of winning the match.
+\begin{lemma}\label{lem:derivative}
+The derivative $q'(\half)$ exists. It equals both the expected total
+importance of the points played and the expected point margin of the winner.
+\[
+  q'(\half)
+  =\E_{1/2}\!\left[\sum_{i=1}^{\tau}\Delta_{1/2}(X_{i-1})\right]
+  =\E_{1/2}[YS_\tau].
+\]
+\end{lemma}
 
-\subsection*{Perturbation argument}
+\begin{proof}
+\textbf{Step 1. Change just the next point.}
+Fix $p=\half+\eps$, allowing either sign of $\eps$. Suppose every point \emph{after} the next one will
+be played at probability $p$. We can choose whether the next point is
+played at $p$ or at $\half$. From the same score $s$, the two chances
+of winning the match are
+\[
+\begin{aligned}
+  \text{Next point at }p &\quad V_p(s)=pV_p(s_+)+(1-p)V_p(s_-),\\
+  \text{Next point at }\half &\quad
+    \half V_p(s_+)+\half V_p(s_-).
+\end{aligned}
+\]
+The difference is exactly $\eps\,\Delta_p(s)$. This is the calculation
+from the opening example.
 
-As we discussed before, $\m^{(G, s, 1/2)}$ is a martingale, thus 
-$$
-\ex\left[\mgp_i\right] = 1/2 \quad \forall i.
-$$
-We now examin what happens if we perturb the $p$ slightly from $1/2$. So we compute the probability of winning with $p = 1/2 + \varepsilon$.
-\begin{align*}
-    \pr\left(\xge_\tauge = \win\right) &= \ex\left[\mge_\tauge\right]\\
-    &= \ex\left[\underbrace{\mge_0}_{=1/2} + \sum_{i=1}^{\tauge} \left(\mge_i - \mge_{i-1}\right)\right] \\
-    &= \frac12 + \ex\left[\sum_{i=1}^{\infty} 1_{i \leq \tauge}\left(\mge_i - \mge_{i-1}\right)\right]\\
-    &\overset{(1)}{=} \frac12 +\sum_{i=1}^{\infty} \ex\left[1_{i \leq \tauge}\left(\mge_i - \mge_{i-1}\right)\right]\\
-    &\overset{(2)}{=} \frac12 +\sum_{i=1}^{\infty} \ex\left[\mge_i - \mge_{i-1}\right]\\
-    &\overset{(3)}{=} \frac12 +\sum_{i=1}^{\infty} \ex\left[\ex\left[\mge_i - \mge_{i-1}\vert \xge_{i-1}\right]\right]\\
-    &\overset{(4)}{=} \frac12 +\varepsilon \sum_{i=1}^{\infty} \ex\left[\Delta_G\left(\xge_{i-1}\right)\right].\\
-    &\overset{(5)}{=} \frac12 +\varepsilon \; \ex\left[\sum_{i=1}^{\tauge} \Delta_G\left(\xge_{i-1}\right)\right].\\
-\end{align*}
-In $(1)$ we use the fact that the quantity we are trying to bound is a probability, thus is between $0$ and $1$, and thus we can swap the sum and the expectation.
-In $(2)$ we use a trick: we momentarily define $\mge_i = \mge_{\tauge}$ for $i > \tauge$, notice that this does not alter the expected value because for $i > \tauge$ the quantity $\mge_i - \mge_{i-1}=0$. In $(3)$ we use the law of total expectation. Finally, $(4)$ is justified right after.
-\begin{align*}
-& \ex\left[\left(\h\left(\xge_i\right) - \h\left(\xge_{i-1}\right)\right)\vert \xge_{i-1}\right] = \\
-&= \underbrace{\frac12\left(\h\left(\left(\xge_{i-1}\right)_+\right) + \h\left(\left(\xge_{i-1}\right)_-\right)\right) - \h\left(\xge_{i-1}\right)}_{= 0 \text{ because } \h \text{ is harmonic}} + \\
-& \quad\quad + \varepsilon \underbrace{\left(\h\left(\left(\xge_{i-1}\right)_+\right) - \h\left(\left(\xge_{i-1}\right)_-\right)\right)}_{:= \Delta_G\left(\xge_{i-1}\right)} \\
-&= \varepsilon \Delta_G\left(\xge_{i-1}\right).
-\end{align*}
-
-Finally we can compute the derivative of the probability of winning as the limit of the perturbation argument.
-\begin{align*}
-    \frac{d}{dp} \pr\left(\xgp_\taugp = \win\right)  \Big\vert_{p=1/2} &= \lim_{\varepsilon \to 0} \frac{\pr\left(\xge_\tauge = \win\right) - \pr\left(\xghalf_\taughalf = \win\right)}{\varepsilon} \\
-    &= \lim_{\varepsilon \to 0} \frac{\frac12 + \varepsilon \ex\left[\sum_{i=1}^{\tauge} \Delta_G\left(\xge_{i-1}\right)\right] - \frac12}{\varepsilon} \\
-    &= \lim_{\varepsilon \to 0} \ex\left[\sum_{i=1}^{\tauge} \Delta_G\left(\xge_{i-1}\right)\right] \\
-    &= \ex\left[\sum_{i=1}^{\tau^{G, s, 1/2}} \Delta_G\left(\x^{G, s, 1/2}_{i-1}\right)\right]. \\
-\end{align*}
-Thus, finally we have
-\begin{equation}\label{eq:fairness_formula}
-    \fair(G, s) = \ex\left[\sum_{i=1}^{\infty} \Delta_G\left(\x^{G, s, 1/2}_{i-1}\right)\right].
+\medskip
+\noindent\textbf{Step 2. Remove the advantage one point at a time.}
+Imagine playing the first $i$ points at equal strength, then giving
+Player 1 probability $p$ on every remaining point. The chance of winning
+is $\E_{1/2}[V_p(X_i)]$. Extending the equal-strength part from
+$i-1$ points to $i$ changes only point $i$. By Step 1,
+\[
+  \E_{1/2}[V_p(X_{i-1})]-\E_{1/2}[V_p(X_i)]
+    =\eps\,\E_{1/2}[\Delta_p(X_{i-1})].
+\]
+For a match that has already ended, both sides contribute zero.
+Summing from $i=1$ to $n$ cancels all the intermediate values, leaving
+\[
+  q(p)-\E_{1/2}[V_p(X_n)]
+   =\eps\,\E_{1/2}\!\left[\sum_{i=1}^{\tau_n}\Delta_p(X_{i-1})\right].
+\]
+As $n$ grows, $V_p(X_n)$ eventually equals the win indicator $I$ on
+almost every equal-strength match. Its expectation tends to $q(\half)$
+because it lies in $[0,1]$. On the right, each importance has magnitude
+at most one, so the absolute sum is bounded by $\tau$, which has finite
+mean. Dominated convergence therefore gives the exact identity
+\begin{equation}\label{eq:perturbation}
+  q(p)-q(\half)
+  =\eps\,\E_{1/2}\!\left[\sum_{i=1}^{\tau}\Delta_p(X_{i-1})\right].
 \end{equation}
-This concludes the perturbation argument. 
-\subsection*{Variance identity}
 
-In the perturbation argument we have focused on the expected value of $\mgp$ over the course of the match. Now we focus on the variance instead. Similar to the perturbation argument, we will use a telescoping argument to express the variance of $\mghalf$ over the course of the match, together with a key insight on the variance of the $\mghalf_\taughalf$ function.
+\medskip
+\noindent\textbf{Step 3. Let the advantage tend to zero.}
+Inside the expectation in \eqref{eq:perturbation}, only the values
+assigned to scores depend on $p$. The scores themselves come from
+a match played throughout at equal strength.
 
-The match is balanced, thus we know that the probability of winning the match is $1/2$, thus $\mghalf_\taughalf \sim \text{Bernoulli}(1/2)$. Thus
-\begin{equation}\label{eq:variance_target}
-    \var\left(\mghalf_\taughalf\right) = \var\left(\text{Bernoulli}(1/2)\right) =  \frac14.
-\end{equation}
-Now we can use the telescoping argument to express the variance of $\mghalf$ over the course of the match. Let $b_i$ be a random variable that is $1$ if at step $i$ the process goes on the $+$ edge, and $-1$ if it goes on the $-$ edge. Note that $b_i\overset{\text{i.i.d.}}{\sim} \text{Rademacher}(1/2)$ (i.e., $\pr(b_i = 1) = \pr(b_i = -1) = 1/2$), and the independence follows from the second assumption we made. Then:
-\begin{align*}
-    \var \left(\mghalf_\taughalf\right) &= \var\left(\mghalf_0 + \sum_{i=1}^{\taughalf} \left(\mghalf_i - \mghalf_{i-1}\right)\right) \\
-    &\overset{(1)}{=}\var\left(\sum_{i=1}^{\taughalf} \left(\mghalf_i - \mghalf_{i-1}\right)\right) \\
-\end{align*}
-Where $(1)$ is due to the fact that $\mghalf_0 = 1/2$, and translations do not contribute to the variance. Now we focus on $\mghalf_i - \mghalf_{i-1}$.
+To see why the values vary continuously, start the same argument at any
+reachable score $s$. Write $\tau^{(s)}$ for the number of points needed
+to finish from there. Its mean at equal strength is finite. Indeed, some
+finite sequence reaches $s$ with positive probability, so an infinite
+mean from $s$ would force an infinite mean from the start.
+Since each importance has magnitude at most one, \eqref{eq:perturbation}
+applied from $s$ gives
+\[
+  |V_p(s)-V_{1/2}(s)|\le |\eps|\,\E_{1/2}[\tau^{(s)}].
+\]
+Thus $V_p(s)$ tends to $V_{1/2}(s)$, and applying this to both successor
+scores gives $\Delta_p(s)\to\Delta_{1/2}(s)$.
 
-\begin{align*}
-    \mghalf_i - \mghalf_{i-1} &= \h\left(\xghalf_i\right) - \h\left(\xghalf_{i - 1}\right) \\
-    &= \begin{cases}
-    \h\left(\left(\xghalf_{i - 1}\right)_+\right) - \h\left(\xghalf_{i - 1}\right) \text{ if win}\\
-    \h\left(\left(\xghalf_{i - 1}\right)_-\right) - \h\left(\xghalf_{i - 1}\right) \text{ if lose}\\
-    \end{cases}\\
-    &= \begin{cases}
-    \h\left(\left(\xghalf_{i - 1}\right)_+\right) - \frac12\left(\h\left(\left(\xghalf_{i - 1}\right)_+\right) + \h\left(\left(\xghalf_{i - 1}\right)_-\right)\right) \text{ if win}\\
-    \h\left(\left(\xghalf_{i - 1}\right)_-\right) - \frac12\left(\h\left(\left(\xghalf_{i - 1}\right)_+\right) + \h\left(\left(\xghalf_{i - 1}\right)_-\right)\right)  \text{ if lose}\\
-    \end{cases}\\
-    &= \begin{cases}
-    \frac12 \Delta_G\left(\xghalf_{i - 1}\right) \text{ if win}\\
-    -\frac12 \Delta_G\left(\xghalf_{i - 1}\right)  \text{ if lose}\\
-    \end{cases}\\
-    &= \frac12 \Delta_G\left(\xghalf_{i - 1}\right)b_{i},
-\end{align*}
-Where $b_i = 1$ if the first player manages to claim the $i$-th point, otherwise $-1$. Because the match is balanced, $b_i \sim \text{Rademacher}(1/2)$. Furgthermore, notice that $b_i \perp b_j\;\forall i \neq j$ due to the the second assumption of the theorem.
+Almost every equal-strength match contains only finitely many points.
+The sum in \eqref{eq:perturbation} therefore converges term by term
+along each such match, and its magnitude is still bounded by $\tau$.
+Divide by $\eps\ne0$ and apply dominated convergence once more to get
+\[
+  q'(\half)=\lim_{\eps\to0}\frac{q(\half+\eps)-q(\half)}{\eps}
+  =\E_{1/2}\!\left[\sum_{i=1}^{\tau}\Delta_{1/2}(X_{i-1})\right].
+\]
 
-\begin{align*}
-    \var \left(\mghalf_\taughalf\right) &= \var\left(\mghalf_0 + \sum_{i=1}^{\taughalf} \left(\mghalf_i - \mghalf_{i-1}\right)\right) \\
-    &\overset{(1)}{=}\var\left(\sum_{i=1}^{\taughalf}\frac12 \Delta_G\left(\xghalf_{i-1}\right)  b_{i-1} \right)\\
-    &=\ex\left[\left(\sum_{i=1}^{\taughalf}\frac12 \Delta_G\left(\xghalf_{i-1}\right)  b_{i-1} \right)^2\right]\\
-    &=\ex\left[\sum_{i=1}^{\taughalf}\left(\frac12 \Delta_G\left(\xghalf_{i-1}\right)  b_{i-1} \right)^2 \right]+ \\ &\quad\quad\quad\quad\quad\quad + \underbrace{\ex\left[\sum_{i\neq i}^{\taughalf}\sum_{j\neq i}^{\taughalf}\frac14 b_{i}b_{j} \Delta_G\left(\xghalf_{i-1}
-    \right) \Delta_G\left(\xghalf_{j}\right)  b_{j} \right]}_{= 0 \text{ because } b_{i} \perp b_{j} \text{ for } i \neq j \text{ and } b_i \perp \Delta_G\left(\xghalf_{j}\right) \text { for } j \leq i}\\
-    &\overset{(2)}{=}\frac14\ex\left[\sum_{i=1}^{\taughalf}\Delta_G\left(\xghalf_{i-1}\right)^2 \right]\\
-\end{align*}
+\medskip
+\noindent\textbf{Step 4. Connect importance to the winner's margin.}
+The product $YB_i$ is $+1$ if the eventual match winner won point $i$
+and $-1$ if the winner lost it. Its sum over all points is $YS_\tau$.
+We will show that the expected contribution of each point is exactly
+its importance.
 
-In $(1)$ we notice that $\mghalf_0 = 1/2$, thus it does not contribute to the variance. In $(2)$ we notice that $b_i ^2 = 1$. Combining this with \eqref{eq:variance_target} we get
-\begin{equation}\label{eq:energy_identity}
-    \ex\left[\sum_{i=1}^{\taughalf}\Delta_G\left(\xghalf_{i-1}\right)^2 \right] = 1
-\end{equation}
-This concludes the variance identity. 
+At a nonterminal score $s$ just before point $i$, the two outcomes are equally likely.
+If Player 1 wins the point, the expected winner sign is $2V_{1/2}(s_+)-1$.
+If Player 1 loses it, the expected sign is $2V_{1/2}(s_-)-1$, and
+multiplication by $B_i=-1$ reverses that sign. Hence
+\[
+  \E_{1/2}[YB_i\mid X_{i-1}=s]
+  =\half\big(2V_{1/2}(s_+)-1\big)-\half\big(2V_{1/2}(s_-)-1\big)
+  =\Delta_{1/2}(s).
+\]
+Count both contributions as zero if point $i$ is never played.
+Averaging over scores and summing over points is justified because
+both sums of absolute values are bounded by $\tau$. We obtain
+\[
+  q'(\half)
+  =\E_{1/2}\!\left[\sum_{i=1}^{\tau}\Delta_{1/2}(X_{i-1})\right]
+  =\E_{1/2}\!\left[\sum_{i=1}^{\tau}YB_i\right]
+  =\E_{1/2}[YS_\tau].\qedhere
+\]
+\end{proof}
 
-\subsection*{Cauchy--Schwarz inequality}
-The last step to complete the proof is to use the Cauchy--Schwarz inequality:
-\begin{align*}
-    \fair(G, s)^2 &\overset{(1)}{=} \ex\left[\sum_{i=1}^{\taughalf} \Delta_G\left(\xghalf_{i-1}\right)\right]^2 \\
-    &\overset{(2)}{\leq} \ex\left[\left(\sum_{i=1}^{\taughalf} 1 \;\Delta_G\left(\xghalf_{i-1}\right)\right)^2\right] \\
-    &\overset{(3)}{\leq}\underbrace{\ex\left[\sum_{i=1}^{\taughalf} \Delta_G\left(\xghalf_{i-1}\right)^2\right]}_{= 1 \text{ due to variance identity}} \ex\left[\sum_{i=1}^{\taughalf} 1\right]\\
-    &= \ex\left[\sum_{i=1}^{\taughalf} 1\right] = \ex\left[\taughalf\right].
-\end{align*}
-Where $(1)$ is due to \eqref{eq:fairness_formula}. $(2)$ is the Jansen inequality because the square is a convex function. $(3)$ is the Cauchy--Schwarz inequality for sum of random variables. This concludes the proof.
+\subsection*{Combining the two lemmas}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bound}]
+The square of the mean of the winner's margin is at most the mean of
+its square. Applying this to $YS_\tau$ gives
+\[
+  \begin{aligned}
+    F^2
+      &= \bigl(\E_{1/2}[YS_\tau]\bigr)^2
+        &&\text{by Lemma~\ref{lem:derivative}}\\
+      &\le \E_{1/2}\bigl[(YS_\tau)^2\bigr]
+        &&\text{by Jensen's inequality for } x\mapsto x^2\\
+      &= \E_{1/2}[S_\tau^2]
+        &&\text{since } Y^2=1\\
+      &= \E_{1/2}[\tau]
+        &&\text{by Lemma~\ref{lem:moments}.}
+  \end{aligned}
+\]
+The gap in Jensen's inequality is exactly the variance of the winner's margin,
+\[
+  \E_{1/2}[\tau]-F^2=\Var_{1/2}(Y S_\tau)\ge 0.
+\]
+Equality holds exactly when the winner's point margin is constant
+almost surely.
+
+Consider the $\Delta$ match with threshold $d$. The stopped lead
+always lies between $-d$ and $d$, so \eqref{eq:capped} gives
+$\E_{1/2}[\tau_n]\le d^2$ for every $n$. This finite-horizon calculation applies
+even before we know the mean length is finite. Monotone convergence
+yields $\E_{1/2}[\tau]\le d^2<\infty$. The match therefore ends almost surely,
+and symmetry gives $q(\half)=\half$. Every winner finishes exactly
+$d$ points ahead. Thus $YS_\tau=d$ almost surely, and
+\[
+  F=d,\qquad \E_{1/2}[\tau]=d^2. \qedhere
+\]
+\end{proof}
+
 \end{document}
